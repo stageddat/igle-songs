@@ -9,3 +9,11 @@ services:
       - "127.0.0.1:9999:9999"
     volumes:
       - ./data:/app/data:Z
+    # default para salir a internet (r2), postgres para la base de datos compartida del servidor
+    networks:
+      - default
+      - postgres
+
+networks:
+  postgres:
+    external: true

@@ -1,0 +1,18 @@
+# postgres para desarrollo local: docker compose -f compose.dev.yml up -d
+# DATABASE_URL=postgres://igle:igle@localhost:5433/igle
+services:
+  postgres:
+    image: postgres:19
+    container_name: igle-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: igle
+      POSTGRES_PASSWORD: igle
+      POSTGRES_DB: igle
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - igle-postgres-dev:/var/lib/postgresql
+
+volumes:
+  igle-postgres-dev:

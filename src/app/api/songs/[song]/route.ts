@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSongsDb } from "@/modules/db/songsDb";
+import { getSongLinks } from "@/modules/db/songsDb";
 
 export async function GET(
   request: Request,
@@ -8,15 +8,13 @@ export async function GET(
   try {
     const { song } = await context.params;
     const songName = decodeURIComponent(song);
-    const db = await getSongsDb();
+    const links = await getSongLinks(songName);
 
-    const songData = db.songs[songName];
-
-    if (!songData) {
+    if (!links) {
       return new NextResponse("song not found", { status: 404 });
     }
 
-    return NextResponse.json(songData.links);
+    return NextResponse.json(links);
   } catch (error: unknown) {
     if (error instanceof Error) {
       console.error("failed to get song:", error.message);

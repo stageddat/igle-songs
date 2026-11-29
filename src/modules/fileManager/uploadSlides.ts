@@ -4,12 +4,11 @@ import { r2 } from "@/r2";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import dotenv from "dotenv";
 import { isSafeName, safeJoin } from "@/modules/shared/safePath";
-import { getSongsDb, updateSongsDb } from "@/modules/db/songsDb";
+import { addSong, findFreeSongName } from "@/modules/db/songsDb";
 
 dotenv.config();
 
 export async function uploadSlides(songName: string, slides: string[]) {
-  const songsDb = await getSongsDb();
   const pngsDir = path.join(process.cwd(), "/data/pngs");
   const songDir = safeJoin(pngsDir, songName);
   if (!songDir || !slides.every(isSafeName)) {
@@ -18,15 +17,8 @@ export async function uploadSlides(songName: string, slides: string[]) {
   const files = await fs.readdir(songDir);
   const pngFiles = files.filter((file) => file.endsWith(".png"));
 
-  // poner orden canciones repetidas
-  let finalSongName = songName;
-  let counter = 2;
-
-  // verificar si ya existe cancion
-  while (songsDb.songs[finalSongName]) {
-    finalSongName = `${songName}-${counter}`;
-    counter++;
-  }
+  // canciones repetidas: "nombre-2", "nombre-3"...
+  const finalSongName = await findFreeSongName(songName);
 
   // limpiar archivos no usados
   for (const file of pngFiles) {
@@ -84,23 +76,8 @@ export async function uploadSlides(songName: string, slides: string[]) {
 
   console.log(uploadedLinks);
 
-  await updateSongsDb(`feat(songs): add ${finalSongName}`, (db) => {
-    // otra subida ha usado el mismo nombre mientras subíamos: no pisarla
-    if (db.songs[finalSongName]) {
-      throw new Error(`song "${finalSongName}" was added while uploading`);
-    }
-
-    return {
-      ...db,
-      songs: {
-        ...db.songs,
-        [finalSongName]: {
-          links: uploadedLinks,
-          uploadDate: new Date().toISOString(),
-        },
-      },
-    };
-  });
+  // si otra subida ha usado el mismo nombre mientras subíamos, falla en vez de pisarla
+  await addSong(finalSongName, uploadedLinks);
 
   // borrar carpeta temporal
   await fs.rm(songDir, { recursive: true, force: true });

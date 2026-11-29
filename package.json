@@ -26,6 +26,7 @@
 		"next": "^16.4.6",
 		"next-intl": "^4.14.9",
 		"next-themes": "^0.4.6",
+		"pg": "^8.23.1",
 		"pinyin-pro": "3.29.4",
 		"react": "^19.3.0",
 		"react-dom": "^19.3.0",
@@ -35,6 +36,7 @@
 	"devDependencies": {
 		"@tailwindcss/postcss": "^4.3.3",
 		"@types/node": "^20.19.43",
+		"@types/pg": "^8.23.1",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"eslint": "^10.9.0",
