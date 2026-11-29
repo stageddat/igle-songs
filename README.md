@@ -13,17 +13,28 @@ R2_ACCESS_KEY_ID=...
 R2_SECRET_ACCESS_KEY=...
 R2_BUCKET_NAME=...
 R2_PUBLIC_URL=https://iglesia-storage.stageddat.dev
-GITHUB_TOKEN=...
-GITHUB_DB_REPO=stageddat/igle-songs
+DATABASE_URL=postgres://igle:...@postgres:5432/igle
 ```
 
 ## Base de datos
 
-La lista de canciones es `data/songs.json` de este repo (rama `main`). La app no lo lee del disco: lo lee y escribe con la API de GitHub, así que cada canción añadida es un commit y cualquier instancia de la app ve los mismos datos. Haz `git pull` antes de push, porque la app también hace commits.
+Las canciones están en PostgreSQL, en la tabla `songs` (`db/schema.sql`). La app aplica el esquema al arrancar, así que no hace falta crear las tablas a mano: solo la base de datos y el usuario.
 
-- `GITHUB_TOKEN`: fine-grained token con acceso solo a este repo y permiso **Contents: Read and write**.
-- Si dos escrituras chocan, GitHub rechaza la segunda y la app la reintenta sobre la versión nueva.
-- La app nunca escribe un JSON que haya perdido canciones respecto al anterior.
+En el servidor se usa el Postgres compartido: el contenedor se une a la red Docker externa `postgres` y se conecta a `postgres:5432`.
+
+### Importar desde el antiguo `songs.json`
+
+Antes las canciones vivían en `data/songs.json`. Para pasarlas a Postgres:
+
+```bash
+# en el servidor, con la app ya levantada
+docker compose exec igle node scripts/import-songs.mjs data/songs.json
+
+# en local
+DATABASE_URL=postgres://igle:igle@localhost:5433/igle node scripts/import-songs.mjs
+```
+
+El script no pisa nada: salta las canciones que ya existen, así que se puede repetir sin problema.
 
 ## Despliegue con Docker
 
@@ -57,9 +68,11 @@ docker compose up -d --build
 
 ## Desarrollo
 
-Requiere Node 22, pnpm 10, LibreOffice (`soffice`) y poppler (`pdftoppm`).
+Requiere Node 22, pnpm 10, Docker, LibreOffice (`soffice`) y poppler (`pdftoppm`).
 
 ```bash
+docker compose -f compose.dev.yml up -d   # postgres local en localhost:5433
+# en .env: DATABASE_URL=postgres://igle:igle@localhost:5433/igle
 pnpm install
 pnpm dev
 pnpm lint

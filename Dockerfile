@@ -40,6 +40,9 @@ WORKDIR /app
 
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+# esquema de la base de datos (lo aplica la app al arrancar) y script de importación
+COPY --chown=node:node db ./db
+COPY --chown=node:node scripts ./scripts
 # carpeta para archivos en proceso; en producción se monta ./data como volumen
 RUN mkdir data && chown node:node data
 
